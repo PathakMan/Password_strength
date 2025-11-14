@@ -1,0 +1,373 @@
+:root {
+  --primary-bg: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c);
+  --secondary-bg: rgba(255, 255, 255, 0.1);
+  --accent-color-start: #00d4ff;
+  --accent-color-end: #4caf50;
+  --text-color: #ffffff;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --border-radius: 15px;
+  --transition: all 0.3s ease;
+  --overlay-color: rgba(0, 0, 0, 0.65);
+  --font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family);
+  background: var(--primary-bg);
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+  color: var(--text-color);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.container {
+  background: var(--secondary-bg);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  padding: 30px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  max-width: 480px;
+  width: 95%;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  animation: float 6s ease-in-out infinite;
+  position: relative;
+  transition: opacity 0.4s ease;
+}
+
+.container.dimmed {
+  opacity: 0.3;
+  pointer-events: none; /* Prevent interaction */
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 1rem;
+  font-weight: 300;
+  font-size: 2em;
+  text-shadow: 0 0 10px var(--accent-color-start);
+}
+
+.input-group label {
+  font-weight: 600;
+  font-size: 1.1em;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.password-container {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+input[type="password"],
+input[type="text"] {
+  width: 100%;
+  padding: 0.75rem 4.5rem 0.75rem 1rem;
+  font-size: 1rem;
+  border-radius: var(--border-radius);
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: var(--text-color);
+  outline: none;
+  transition: var(--transition);
+  box-sizing: border-box;
+}
+
+input[type="password"]:focus,
+input[type="text"]:focus {
+  box-shadow: 0 0 15px var(--accent-color-start);
+  transform: scale(1.02);
+}
+
+#toggle-password,
+#copy-password {
+  position: absolute;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  color: var(--text-color);
+  cursor: pointer;
+  font-size: 1.3rem;
+  padding: 0.25rem;
+  border-radius: 50%;
+  transition: var(--transition);
+  user-select: none;
+}
+
+#copy-password {
+  right: 2.75rem;
+}
+
+#toggle-password:hover,
+#copy-password:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(1.15);
+}
+
+.strength-meter {
+  margin-top: 1rem;
+  height: 12px;
+  width: 100%;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.2);
+}
+
+.strength-fill {
+  height: 100%;
+  width: 0;
+  transition: width 0.5s ease, background-color 0.5s ease;
+  animation: breathe 3s ease-in-out infinite;
+  border-radius: 6px;
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.7);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.weak {
+  background: linear-gradient(90deg, #ff4d4d, #ff6b6b);
+}
+.fair {
+  background: linear-gradient(90deg, #ffa500, #ffcc00);
+}
+.strong {
+  background: linear-gradient(90deg, #ffff00, #adff2f);
+}
+.excellent {
+  background: linear-gradient(90deg, #4caf50, #00d4ff);
+}
+
+.feedback {
+  margin-top: 1rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.composition-feedback {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  min-height: 2em;
+  color: #ddd;
+  text-align: center;
+}
+
+.tips {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.11);
+  border-radius: var(--border-radius);
+  font-size: 1em;
+  animation: fadeInUp 1s ease-out 0.5s both;
+}
+
+.tips ul {
+  padding-left: 1.2rem;
+  margin: 0;
+}
+
+.tips li {
+  margin-bottom: 0.5rem;
+  transition: var(--transition);
+}
+
+.tips li:hover,
+.tips li:focus {
+  color: var(--accent-color-start);
+  transform: translateX(5px);
+  outline: none;
+}
+
+.suggestions {
+  margin-top: 1.5rem;
+  font-size: 1em;
+  text-align: center;
+}
+
+#generated-password {
+  margin-top: 0.5rem;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: var(--border-radius);
+  padding: 0.6rem;
+  font-family: monospace;
+  font-weight: 600;
+  user-select: all;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.3s ease;
+}
+#generated-password:hover,
+#generated-password:focus {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+#generate-password {
+  margin-top: 0.6rem;
+  padding: 0.6rem 1.8rem;
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: var(--border-radius);
+  background: linear-gradient(
+    45deg,
+    var(--accent-color-start),
+    var(--accent-color-end)
+  );
+  color: var(--text-color);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 15px rgba(76, 175, 80, 0.5);
+  transition: all 0.4s ease;
+  user-select: none;
+}
+
+#generate-password:hover,
+#generate-password:focus {
+  background: linear-gradient(
+    45deg,
+    var(--accent-color-end),
+    var(--accent-color-start)
+  );
+  box-shadow: 0 15px 25px rgba(76, 175, 80, 0.75);
+  outline: none;
+  transform: scale(1.05);
+}
+
+/* Info modal styles */
+
+#info-button {
+  margin-top: 1.5rem;
+  background: none;
+  border: 2px solid var(--accent-color-start);
+  color: var(--accent-color-start);
+  padding: 0.5rem 1.5rem;
+  border-radius: var(--border-radius);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: var(--transition);
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  user-select: none;
+}
+
+#info-button:hover,
+#info-button:focus {
+  background: var(--accent-color-start);
+  color: var(--text-color);
+  outline: none;
+  transform: scale(1.05);
+}
+
+#info-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 480px;
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  background: rgba(92, 47, 137, 0.9);
+}
+
+#info-modal[hidden] {
+  display: none;
+}
+
+#info-modal h3 {
+  margin-top: 0;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+#info-modal button#close-info {
+  margin-top: 1rem;
+  background: none;
+  border: 2px solid var(--accent-color-start);
+  color: var(--accent-color-start);
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: var(--transition);
+  display: block;
+  margin-left: auto;
+}
+
+#info-modal button#close-info:hover,
+#info-modal button#close-info:focus {
+  background: var(--accent-color-start);
+  color: var(--text-color);
+  outline: none;
+  transform: scale(1.05);
+}
+
+/* Overlay backdrop for modal */
+#overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--overlay-color);
+  z-index: 1050;
+  display: none;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .container {
+    padding: 20px;
+  }
+  h1 {
+    font-size: 1.6rem;
+  }
+  #toggle-password,
+  #copy-password {
+    font-size: 1rem;
+  }
+}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Password Strength Checker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container" role="main" aria-label="Password Strength Checker">
+      <h1>Password Strength Checker</h1>
+
+      <div class="input-group">
+        <label for="password">Enter Password:</label>
+        <div class="password-container">
+          <input
+            type="password"
+            id="password"
+            placeholder="Type your password here"
+            aria-describedby="password-feedback password-tips"
+            aria-required="true"
+          />
+          <button
+            id="toggle-password"
+            type="button"
+            title="Toggle password visibility"
+            aria-label="Show or hide password"
+          >
+            🔒
+          </button>
+          <button
+            id="copy-password"
+            type="button"
+            title="Copy password to clipboard"
+            aria-label="Copy password to clipboard"
+          >
+            📋
+          </button>
+        </div>
+      </div>
+
+      <div class="strength-meter" aria-hidden="true">
+        <div class="strength-fill" id="strength-fill"></div>
+      </div>
+
+      <div
+        class="feedback"
+        id="password-feedback"
+        aria-live="polite"
+        role="status"
+      >
+        Strength: Weak
+      </div>
+
+      <div
+        class="composition-feedback"
+        id="composition-feedback"
+        aria-live="polite"
+      >
+        <!-- Detailed password composition feedback inserted here -->
+      </div>
+
+      <section
+        class="tips"
+        id="password-tips"
+        aria-label="Actionable Tips for creating strong passwords"
+      >
+        <strong>Actionable Tips:</strong>
+        <ul id="tips-list">
+          <li>Use at least 8 characters.</li>
+          <li>Include uppercase and lowercase letters.</li>
+          <li>Add numbers and special characters.</li>
+        </ul>
+      </section>
+
+      <section class="suggestions">
+        <strong>Need help creating a strong password?</strong>
+        <button
+          id="generate-password"
+          type="button"
+          aria-label="Generate strong password"
+        >
+          Generate Password
+        </button>
+        <div id="generated-password" tabindex="0" aria-live="polite"></div>
+      </section>
+
+      <!-- <section class="mfa-tips" aria-label="Multi-factor authentication tips">
+        <h2>Multi-factor Authentication (MFA) Recommendation</h2>
+        <p>
+          Adding MFA provides an extra layer of security beyond just a strong
+          password. Consider enabling it wherever possible.
+        </p>
+      </section> -->
+
+      <button
+        id="info-button"
+        aria-haspopup="dialog"
+        aria-controls="info-modal"
+      >
+        What makes a strong password?
+      </button>
+
+      <aside
+        id="info-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="info-modal-title"
+        hidden
+      >
+        <h3 id="info-modal-title">Password Security Concepts</h3>
+        <p>
+          Strength is measured by length, complexity, and resistance to common
+          patterns. This tool analyzes your password’s entropy, guessability,
+          and common weaknesses.
+        </p>
+        <button id="close-info" aria-label="Close information dialog">
+          Close
+        </button>
+      </aside>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
