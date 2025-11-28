@@ -2,77 +2,169 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Mobile-friendly layout -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Password Strength Checker</title>
+    <link rel="icon" href="assets/shield.png" type="image/png" />
+
+    <!-- All layout/visuals live in styles.css -->
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="container" role="main" aria-label="Password Strength Checker">
-      <h1>Password Strength Checker</h1>
+    <!-- Single-page container: registration + strength checker in one card -->
+    <main
+      class="container"
+      role="main"
+      aria-label="Registration and Password Strength Checker"
+    >
+      <h1>Register</h1>
 
-      <div class="input-group">
-        <label for="password">Enter Password:</label>
-        <div class="password-container">
+      <!-- Registration form; actual submit is handled via JS + fetch -->
+      <form id="registration-form" novalidate>
+        <div class="input-group">
+          <label for="name">Full Name:</label>
           <input
-            type="password"
-            id="password"
-            placeholder="Type your password here"
-            aria-describedby="password-feedback password-tips"
-            aria-required="true"
+            type="text"
+            id="name"
+            name="name"
+            required
+            placeholder="Your full name"
           />
-          <button
-            id="toggle-password"
-            type="button"
-            title="Toggle password visibility"
-            aria-label="Show or hide password"
-          >
-            🔒
-          </button>
-          <button
-            id="copy-password"
-            type="button"
-            title="Copy password to clipboard"
-            aria-label="Copy password to clipboard"
-          >
-            📋
-          </button>
         </div>
-      </div>
 
-      <div class="strength-meter" aria-hidden="true">
-        <div class="strength-fill" id="strength-fill"></div>
-      </div>
+        <div class="input-group">
+          <label for="email">Email Address:</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            placeholder="you@example.com"
+          />
+        </div>
 
-      <div
-        class="feedback"
-        id="password-feedback"
-        aria-live="polite"
-        role="status"
-      >
-        Strength: Weak
-      </div>
+        <div class="input-group">
+          <label for="phone_country_code">Phone Number:</label>
+          <div style="display: flex; gap: 0.5rem">
+            <!-- Country code is stored separately so backend can recombine it -->
+            <select
+              id="phone_country_code"
+              name="phone_country_code"
+              required
+              aria-label="Select country code"
+            >
+              <option value="+91">🇮🇳 +91 India</option>
+              <option value="+1">🇺🇸 +1 USA</option>
+              <option value="+44">🇬🇧 +44 UK</option>
+              <option value="+49">🇩🇪 +49 Germany</option>
+              <option value="+61">🇦🇺 +61 Australia</option>
+            </select>
 
-      <div
-        class="composition-feedback"
-        id="composition-feedback"
-        aria-live="polite"
-      >
-        <!-- Detailed password composition feedback inserted here -->
-      </div>
+            <!-- Phone input is constrained to digits only via JS + attributes -->
+            <input
+              type="tel"
+              id="phone_number"
+              name="phone_number"
+              required
+              placeholder="1234567890"
+              pattern="[0-9]*"
+              inputmode="numeric"
+              title="Enter phone number without country code"
+            />
+          </div>
+          <!-- Per-field error slot for phone validation messages -->
+          <div
+            id="phone-error"
+            style="
+              color: #ff6961;
+              font-size: 0.9rem;
+              height: 1.2rem;
+              margin-top: 0.2rem;
+            "
+          ></div>
+        </div>
 
-      <section
-        class="tips"
-        id="password-tips"
-        aria-label="Actionable Tips for creating strong passwords"
-      >
-        <strong>Actionable Tips:</strong>
-        <ul id="tips-list">
-          <li>Use at least 8 characters.</li>
-          <li>Include uppercase and lowercase letters.</li>
-          <li>Add numbers and special characters.</li>
-        </ul>
-      </section>
+        <div class="input-group">
+          <label for="password">Create Password:</label>
+          <div class="password-container">
+            <!-- This is the password the backend evaluates and stores (hashed) -->
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Type your password here"
+              aria-describedby="password-feedback password-tips"
+              aria-required="true"
+              required
+            />
+            <!-- Toggle between masked / visible password -->
+            <button
+              id="toggle-password"
+              type="button"
+              title="Toggle password visibility"
+              aria-label="Show or hide password"
+            >
+              🔒
+            </button>
+            <!-- One-click copy of the current password value -->
+            <button
+              id="copy-password"
+              type="button"
+              title="Copy password to clipboard"
+              aria-label="Copy password to clipboard"
+            >
+              📋
+            </button>
+          </div>
+        </div>
 
+        <!-- Visual strength bar; updated purely via JS based on API result -->
+        <div class="strength-meter" aria-hidden="true">
+          <div class="strength-fill" id="strength-fill"></div>
+        </div>
+
+        <!-- Text summary of strength level -->
+        <div
+          class="feedback"
+          id="password-feedback"
+          aria-live="polite"
+          role="status"
+        >
+          Strength: Weak
+        </div>
+
+        <!-- More granular hints (missing uppercase, length, etc.) -->
+        <div
+          class="composition-feedback"
+          id="composition-feedback"
+          aria-live="polite"
+        ></div>
+
+        <!-- Static guidance that complements the live feedback -->
+        <section
+          class="tips"
+          id="password-tips"
+          aria-label="Actionable Tips for creating strong passwords"
+        >
+          <strong>Actionable Tips:</strong>
+          <ul id="tips-list">
+            <li>Use at least 8 characters.</li>
+            <li>Include uppercase and lowercase letters.</li>
+            <li>Add numbers and special characters.</li>
+          </ul>
+        </section>
+
+        <!-- Primary call to action for the page -->
+        <button
+          id="register-btn"
+          type="submit"
+          aria-label="Register with provided details"
+        >
+          Register
+        </button>
+      </form>
+
+      <!-- Helper section for users who want to generate a strong password -->
       <section class="suggestions">
         <strong>Need help creating a strong password?</strong>
         <button
@@ -85,14 +177,7 @@
         <div id="generated-password" tabindex="0" aria-live="polite"></div>
       </section>
 
-      <!-- <section class="mfa-tips" aria-label="Multi-factor authentication tips">
-        <h2>Multi-factor Authentication (MFA) Recommendation</h2>
-        <p>
-          Adding MFA provides an extra layer of security beyond just a strong
-          password. Consider enabling it wherever possible.
-        </p>
-      </section> -->
-
+      <!-- Small info dialog for basic security education -->
       <button
         id="info-button"
         aria-haspopup="dialog"
@@ -118,8 +203,16 @@
           Close
         </button>
       </aside>
+
+      <!-- Global status line for registration success / failure messages -->
+      <div
+        id="registration-message"
+        aria-live="polite"
+        style="margin-top: 1rem"
+      ></div>
     </main>
 
+    <!-- All interaction logic (validation, API calls, UI updates) lives here -->
     <script src="script.js"></script>
   </body>
 </html>

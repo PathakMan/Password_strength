@@ -1,192 +1,315 @@
-// DOM Elements
-const passwordInput = document.getElementById("password");
-const strengthFill = document.getElementById("strength-fill");
-const feedback = document.getElementById("password-feedback");
-const compositionFeedback = document.getElementById("composition-feedback");
-const tipsList = document.getElementById("tips-list");
-const generatePasswordBtn = document.getElementById("generate-password");
-const generatedPasswordDiv = document.getElementById("generated-password");
-const togglePasswordBtn = document.getElementById("toggle-password");
-const copyPasswordBtn = document.getElementById("copy-password");
-const infoButton = document.getElementById("info-button");
-const infoModal = document.getElementById("info-modal");
-const closeInfoBtn = document.getElementById("close-info");
+// Wait until the DOM is ready before wiring anything up
+document.addEventListener("DOMContentLoaded", () => {
+  // Core elements for password UI + feedback
+  const passwordInput = document.getElementById("password");
+  const togglePasswordBtn = document.getElementById("toggle-password");
+  const copyPasswordBtn = document.getElementById("copy-password");
+  const strengthFill = document.getElementById("strength-fill");
+  const passwordFeedback = document.getElementById("password-feedback");
+  const compositionFeedback = document.getElementById("composition-feedback");
+  const generatePasswordBtn = document.getElementById("generate-password");
+  const generatedPasswordDiv = document.getElementById("generated-password");
 
-// Toggle password visibility
-togglePasswordBtn.addEventListener("click", () => {
-  const isPasswordType = passwordInput.type === "password";
-  passwordInput.type = isPasswordType ? "text" : "password";
-  togglePasswordBtn.textContent = isPasswordType ? "🔒" : "🔓";
-  passwordInput.focus();
-});
+  // Info modal bits
+  const infoButton = document.getElementById("info-button");
+  const infoModal = document.getElementById("info-modal");
+  const closeInfoBtn = document.getElementById("close-info");
 
-// Copy password to clipboard
-copyPasswordBtn.addEventListener("click", () => {
-  if (passwordInput.value.length === 0) return;
-  navigator.clipboard.writeText(passwordInput.value).then(() => {
-    copyPasswordBtn.title = "Copied!";
-    setTimeout(
-      () => (copyPasswordBtn.title = "Copy password to clipboard"),
-      2000
-    );
-  });
-});
+  // Registration + validation pieces
+  const registrationForm = document.getElementById("registration-form");
+  const registrationMessage = document.getElementById("registration-message");
+  const phoneInput = document.getElementById("phone_number");
+  const phoneErrorDiv = document.getElementById("phone-error");
 
-// Info modal open/close
-infoButton.addEventListener("click", () => (infoModal.hidden = false));
-closeInfoBtn.addEventListener("click", () => (infoModal.hidden = true));
-window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !infoModal.hidden) infoModal.hidden = true;
-});
+  // --- small helpers for per-field errors ---
 
-// Password strength evaluation and UI update
-passwordInput.addEventListener("input", () => {
-  const password = passwordInput.value;
-  const strengthScore = calculateStrength(password);
-  updateUI(strengthScore, password);
-});
-
-// Strength calculation (0-6)
-function calculateStrength(password) {
-  let score = 0;
-  const length = password.length;
-
-  if (length >= 8) score += 1;
-  if (length >= 12) score += 1;
-
-  if (/[a-z]/.test(password)) score += 1;
-  if (/[A-Z]/.test(password)) score += 1;
-  if (/[0-9]/.test(password)) score += 1;
-  if (/[^a-zA-Z0-9]/.test(password)) score += 1;
-
-  return score;
-}
-
-function updateUI(score, password) {
-  let category, colorClass, width, tipsArray;
-
-  if (score <= 1) {
-    category = "Weak";
-    colorClass = "weak";
-    width = "25%";
-    tipsArray = [
-      "Use at least 8 characters.",
-      "Include uppercase and lowercase letters.",
-      "Add numbers and special characters.",
-    ];
-  } else if (score <= 3) {
-    category = "Fair";
-    colorClass = "fair";
-    width = "50%";
-    tipsArray = [
-      "Aim for 12+ characters.",
-      "Mix uppercase and lowercase letters.",
-      "Include numbers.",
-    ];
-  } else if (score <= 5) {
-    category = "Strong";
-    colorClass = "strong";
-    width = "75%";
-    tipsArray = [
-      "Add special characters for better security.",
-      "Ensure good length.",
-    ];
-  } else {
-    category = "Excellent";
-    colorClass = "excellent";
-    width = "100%";
-    tipsArray = [
-      "Your password is very strong!",
-      "Consider using a password manager.",
-    ];
+  function setFieldError(field, message) {
+    // Reuse the same small error div right after each field
+    let errorEl = field.nextElementSibling;
+    if (!errorEl || !errorEl.classList.contains("field-error")) {
+      errorEl = document.createElement("div");
+      errorEl.className = "field-error";
+      errorEl.style.color = "#ff6961";
+      errorEl.style.fontSize = "0.9rem";
+      errorEl.style.marginTop = "0.2rem";
+      field.insertAdjacentElement("afterend", errorEl);
+    }
+    errorEl.textContent = message;
   }
 
-  // Update strength meter
-  strengthFill.style.width = width;
-  strengthFill.className = "strength-fill " + colorClass;
-
-  // Update feedback text color
-  feedback.textContent = `Strength: ${category}`;
-  feedback.style.color = getColorForCategory(colorClass);
-
-  // Update actionable tips
-  tipsList.innerHTML = "";
-  tipsArray.forEach((tip, index) => {
-    const li = document.createElement("li");
-    li.textContent = tip;
-    li.style.animationDelay = `${index * 0.1}s`;
-    tipsList.appendChild(li);
-  });
-
-  // Composition feedback about missing elements
-  compositionFeedback.innerHTML = generateCompositionFeedback(password);
-}
-
-function generateCompositionFeedback(password) {
-  const feedbacks = [];
-  if (password.length < 8)
-    feedbacks.push("Password should be at least 8 characters long.");
-  if (!/[a-z]/.test(password)) feedbacks.push("Include lowercase letters.");
-  if (!/[A-Z]/.test(password)) feedbacks.push("Include uppercase letters.");
-  if (!/[0-9]/.test(password)) feedbacks.push("Add numbers.");
-  if (!/[^a-zA-Z0-9]/.test(password)) feedbacks.push("Add special characters.");
-
-  if (feedbacks.length === 0)
-    return "<span style='color: #4caf50;'>Great! Your password meets all criteria.</span>";
-  return feedbacks.map((fb) => `<div>• ${fb}</div>`).join("");
-}
-
-function getColorForCategory(colorClass) {
-  const colors = {
-    weak: "#ff4d4d",
-    fair: "#ffa500",
-    strong: "#ffff00",
-    excellent: "#4caf50",
-  };
-  return colors[colorClass] || "#ffffff";
-}
-
-// Generate random strong password
-generatePasswordBtn.addEventListener("click", () => {
-  const password = generateStrongPassword(16);
-  generatedPasswordDiv.textContent = password;
-  passwordInput.value = password;
-  passwordInput.dispatchEvent(new Event("input"));
-});
-
-// Strong password generator function
-function generateStrongPassword(length) {
-  const lower = "abcdefghijklmnopqrstuvwxyz";
-  const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const numbers = "0123456789";
-  const symbols = "!@#$%^&*()-_=+[]{}|;:',.<>?";
-
-  const all = lower + upper + numbers + symbols;
-
-  let password = "";
-  // Ensure at least one character from each set
-  password += lower[Math.floor(Math.random() * lower.length)];
-  password += upper[Math.floor(Math.random() * upper.length)];
-  password += numbers[Math.floor(Math.random() * numbers.length)];
-  password += symbols[Math.floor(Math.random() * symbols.length)];
-
-  for (let i = 4; i < length; i++) {
-    password += all[Math.floor(Math.random() * all.length)];
+  function clearFieldError(field) {
+    const errorEl = field.nextElementSibling;
+    if (errorEl && errorEl.classList.contains("field-error")) {
+      errorEl.textContent = "";
+    }
   }
 
-  // Shuffle password characters
-  return password
-    .split("")
-    .sort(() => 0.5 - Math.random())
-    .join("");
-}
+  // --- toggle password visibility ---
 
-// Accessibility: allow copy on click of generated password div
-generatedPasswordDiv.addEventListener("click", () => {
-  const text = generatedPasswordDiv.textContent.trim();
-  if (!text) return;
-  navigator.clipboard.writeText(text).then(() => {
-    generatedPasswordDiv.textContent = "Copied to clipboard!";
-    setTimeout(() => (generatedPasswordDiv.textContent = text), 2000);
+  togglePasswordBtn.addEventListener("click", () => {
+    const isHidden = passwordInput.type === "password";
+    passwordInput.type = isHidden ? "text" : "password";
+    togglePasswordBtn.textContent = isHidden ? "🔓" : "🔒";
+  });
+
+  // --- copy current password to clipboard ---
+
+  copyPasswordBtn.addEventListener("click", () => {
+    const pwd = passwordInput.value;
+    if (!pwd) return;
+
+    navigator.clipboard.writeText(pwd).then(() => {
+      copyPasswordBtn.textContent = "✅";
+      setTimeout(() => {
+        copyPasswordBtn.textContent = "📋";
+      }, 2000);
+    });
+  });
+
+  // --- hit backend to evaluate strength ---
+
+  async function checkPasswordStrength(pwd) {
+    if (!pwd) {
+      strengthFill.style.width = "0%";
+      passwordFeedback.textContent = "Strength: ";
+      compositionFeedback.textContent = "";
+      return;
+    }
+
+    try {
+      const response = await fetch("http://127.0.0.1:5001/api/check-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pwd }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const score = data.strength_score;
+      const isLeaked = data.is_leaked;
+
+      let strengthText = "Weak";
+      let fillPercent = (score / 6) * 100;
+      let strengthClass = "weak";
+      let compositionMsg = "";
+
+      if (isLeaked) {
+        // If the password is known-leaked, that overrides any score
+        compositionMsg = "This password has been exposed in a data breach!";
+        strengthText = "Leaked!";
+        fillPercent = 100;
+        strengthClass = "weak";
+      } else {
+        switch (score) {
+          case 1:
+          case 2:
+            strengthText = "Weak";
+            strengthClass = "weak";
+            break;
+          case 3:
+          case 4:
+            strengthText = "Fair";
+            strengthClass = "fair";
+            break;
+          case 5:
+            strengthText = "Strong";
+            strengthClass = "strong";
+            break;
+          case 6:
+            strengthText = "Excellent";
+            strengthClass = "excellent";
+            break;
+          default:
+            strengthText = "Weak";
+        }
+
+        // Quick, human-readable hints for “what to fix next”
+        if (pwd.length < 8) {
+          compositionMsg = "Add more characters (8+ recommended).";
+        } else if (!/[A-Z]/.test(pwd)) {
+          compositionMsg = "Add uppercase letters.";
+        } else if (!/[a-z]/.test(pwd)) {
+          compositionMsg = "Add lowercase letters.";
+        } else if (!/[0-9]/.test(pwd)) {
+          compositionMsg = "Add numbers.";
+        } else if (!/[^a-zA-Z0-9]/.test(pwd)) {
+          compositionMsg = "Add special characters.";
+        } else {
+          compositionMsg = "Good password composition.";
+        }
+      }
+
+      strengthFill.style.width = `${fillPercent}%`;
+      strengthFill.className = `strength-fill ${strengthClass}`;
+      passwordFeedback.textContent = `Strength: ${strengthText}`;
+      compositionFeedback.textContent = compositionMsg;
+    } catch (err) {
+      console.error("Error checking password strength:", err);
+      strengthFill.style.width = "0%";
+      passwordFeedback.textContent = "Strength: Error";
+      compositionFeedback.textContent =
+        "Unable to contact strength checker. Is backend running?";
+    }
+  }
+
+  passwordInput.addEventListener("input", (e) => {
+    checkPasswordStrength(e.target.value);
+  });
+
+  // --- generate a reasonably strong random password ---
+
+  function generateStrongPassword() {
+    const length = 16;
+    const charset =
+      "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+[]{}|;:,.<>?";
+    let out = "";
+    for (let i = 0, n = charset.length; i < length; ++i) {
+      out += charset.charAt(Math.floor(Math.random() * n));
+    }
+    return out;
+  }
+
+  generatePasswordBtn.addEventListener("click", () => {
+    const pwd = generateStrongPassword();
+    generatedPasswordDiv.textContent = pwd;
+    passwordInput.value = pwd;
+    checkPasswordStrength(pwd);
+  });
+
+  // --- simple info modal for basic password tips ---
+
+  infoButton.addEventListener("click", () => {
+    infoModal.hidden = false;
+  });
+
+  closeInfoBtn.addEventListener("click", () => {
+    infoModal.hidden = true;
+  });
+
+  window.addEventListener("click", (event) => {
+    if (event.target === infoModal) {
+      infoModal.hidden = true;
+    }
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      infoModal.hidden = true;
+    }
+  });
+
+  // --- phone field: keep it numeric only and show a small hint if user types letters ---
+
+  phoneInput.addEventListener("input", () => {
+    const sanitized = phoneInput.value.replace(/\D/g, "");
+    if (phoneInput.value !== sanitized) {
+      phoneInput.value = sanitized;
+      phoneErrorDiv.textContent = "Only numeric digits are allowed.";
+    } else {
+      phoneErrorDiv.textContent = "";
+    }
+  });
+
+  // --- registration flow: validate on client, then send JSON to backend ---
+
+  registrationForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    let valid = true;
+    registrationMessage.textContent = "";
+    registrationMessage.style.color = "";
+
+    const fields = [
+      { field: registrationForm.name, name: "Full Name" },
+      { field: registrationForm.email, name: "Email Address" },
+      { field: registrationForm.phone_country_code, name: "Country Code" },
+      { field: registrationForm.phone_number, name: "Phone Number" },
+      { field: registrationForm.password, name: "Password" },
+    ];
+
+    // Clear any old messages first
+    fields.forEach(({ field }) => clearFieldError(field));
+
+    for (const { field, name } of fields) {
+      if (!field.value.trim()) {
+        setFieldError(field, `${name} is required.`);
+        valid = false;
+      } else {
+        clearFieldError(field);
+
+        // Basic email sanity check
+        if (field.type === "email") {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(field.value.trim())) {
+            setFieldError(field, "Please enter a valid email address.");
+            valid = false;
+          }
+        }
+
+        // Phone length bounds; exact rules can be tweaked later
+        if (field === registrationForm.phone_number) {
+          const len = field.value.trim().length;
+          if (len < 7 || len > 15) {
+            setFieldError(
+              field,
+              "Phone number must be between 7 and 15 digits."
+            );
+            valid = false;
+          }
+        }
+      }
+    }
+
+    if (!valid) {
+      registrationMessage.textContent =
+        "Please correct the highlighted fields.";
+      registrationMessage.style.color = "#ff6961";
+      return;
+    }
+
+    const payload = {
+      name: registrationForm.name.value.trim(),
+      email: registrationForm.email.value.trim(),
+      phone_country_code: registrationForm.phone_country_code.value,
+      phone_number: registrationForm.phone_number.value.trim(),
+      password: registrationForm.password.value,
+    };
+
+    try {
+      const res = await fetch("http://127.0.0.1:5001/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        registrationMessage.textContent =
+          data.message || "Registration failed.";
+        registrationMessage.style.color = "#ff6961";
+        return;
+      }
+
+      registrationMessage.textContent =
+        data.message || "Registration successful.";
+      registrationMessage.style.color = "#4caf50";
+
+      // Reset UI back to a clean state for the next user
+      registrationForm.reset();
+      strengthFill.style.width = "0%";
+      passwordFeedback.textContent = "Strength: Weak";
+      compositionFeedback.textContent = "";
+      generatedPasswordDiv.textContent = "";
+      phoneErrorDiv.textContent = "";
+    } catch (err) {
+      console.error("Registration error:", err);
+      registrationMessage.textContent =
+        "Could not reach server. Is backend running?";
+      registrationMessage.style.color = "#ff6961";
+    }
   });
 });
